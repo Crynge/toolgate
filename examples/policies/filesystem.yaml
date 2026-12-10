@@ -1,0 +1,28 @@
+# Filesystem server: read the project freely, ask before writing, never touch credentials.
+version: 1
+default_action: deny
+
+rules:
+  - name: protect-credentials
+    action: deny
+    reason: credential files are off limits
+    when:
+      path: { matches: "(\\.ssh/|\\.aws/|\\.gnupg/|\\.env(\\.|$)|id_rsa|id_ed25519|\\.pem$|\\.key$)" }
+
+  - name: read-projects
+    tool: ["read_file", "read_text_file", "read_multiple_files", "list_directory", "directory_tree", "search_files", "get_file_info", "list_allowed_directories"]
+    action: allow
+
+  - name: write-ask
+    tool: ["write_file", "edit_file", "create_directory", "move_file"]
+    action: ask
+    reason: file changes need approval
+    when:
+      content: { max_length: 200000 }
+
+scanning:
+  secrets_in_results: redact
+  injection_in_results: warn
+
+audit:
+  path: ~/.toolgate/filesystem-audit.jsonl

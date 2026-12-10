@@ -1,0 +1,28 @@
+# GitHub server: reads are fine, anything that changes a repo needs approval, destructive calls are off.
+version: 1
+default_action: ask
+
+rules:
+  - name: read-only
+    tool: ["get_*", "list_*", "search_*"]
+    action: allow
+
+  - name: no-destruction
+    tool: ["delete_*", "*_delete", "merge_pull_request", "update_repository", "fork_repository"]
+    action: deny
+    reason: destructive GitHub calls are disabled
+
+  - name: private-repos-only
+    tool: ["create_or_update_file", "push_files", "create_branch"]
+    action: ask
+    reason: writes to a repository need approval
+
+rate_limits:
+  - tool: "search_*"
+    max: 20
+    per_seconds: 60
+
+scanning:
+  # Issue and PR bodies are a common prompt-injection vector.
+  injection_in_results: warn
+  secrets_in_arguments: block

@@ -1,0 +1,17 @@
+# Lock everything down: nothing runs without a person's approval, and injection is blocked outright.
+version: 1
+default_action: ask
+rules:
+  - name: no-shell
+    tool: ["*exec*", "*shell*", "*command*", "bash", "sh"]
+    action: deny
+    reason: shell access is disabled
+scanning:
+  secrets_in_arguments: block
+  secrets_in_results: block
+  injection_in_results: block
+  injection_in_descriptions: block
+  pin_tools: true
+approvals:
+  timeout_seconds: 60
+  on_timeout: deny

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+coverage/
+*.log
+toolgate-audit.jsonl
+.toolgate/
+.env

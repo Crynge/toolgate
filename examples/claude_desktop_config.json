@@ -1,0 +1,25 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": [
+        "-y", "github:Crynge/toolgate", "run",
+        "--policy", "/Users/you/.config/toolgate/filesystem.yaml",
+        "--name", "filesystem",
+        "--",
+        "npx", "-y", "@modelcontextprotocol/server-filesystem", "/Users/you/projects"
+      ]
+    },
+    "github": {
+      "command": "npx",
+      "args": [
+        "-y", "github:Crynge/toolgate", "run",
+        "--policy", "/Users/you/.config/toolgate/github.yaml",
+        "--name", "github",
+        "--",
+        "docker", "run", "-i", "--rm", "-e", "GITHUB_PERSONAL_ACCESS_TOKEN", "ghcr.io/github/github-mcp-server"
+      ],
+      "env": { "GITHUB_PERSONAL_ACCESS_TOKEN": "<your token>" }
+    }
+  }
+}
