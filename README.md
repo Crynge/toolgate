@@ -6,7 +6,7 @@
 
 ### A security gateway for MCP. Decide what your AI agent's tools may do, see everything they did.
 
-Wrap any MCP server with **allow / ask / deny rules**, **secret redaction**, **prompt-injection and tool-poisoning detection**, **tool pinning** against rug pulls, **rate limits** and a **full audit log**. One command, no code changes, works with Claude Desktop, Claude Code, Cursor and any MCP client.
+Wrap any local stdio MCP server with **allow / ask / deny rules**, **secret redaction**, **prompt-injection and tool-poisoning detection**, **tool pinning** against rug pulls, **rate limits** and a **full audit log**. One command, no code changes, works with MCP clients that launch local stdio servers; see the [Claude Desktop example](examples/claude_desktop_config.json).
 
 [![CI](https://github.com/Crynge/toolgate/actions/workflows/ci.yml/badge.svg)](https://github.com/Crynge/toolgate/actions/workflows/ci.yml)
 [![Node](https://img.shields.io/badge/node-20%2B-339933?logo=node.js&logoColor=white)](package.json)
@@ -33,7 +33,13 @@ MCP made it easy to give an agent real tools: your files, your GitHub, your brow
 - **Credential leaks.** A tool returns your `.env`, or the model pastes a token into a call.
 - **No record.** Nobody can say afterwards what the agent actually did.
 
-Toolgate is a small, dependency-light proxy that fixes this at the protocol layer, for every server, without changing the servers or the client.
+Toolgate is a small, dependency-light proxy that fixes this at the protocol layer, for local stdio servers, without changing the servers or the client.
+
+### Who it's for
+
+- Developers adding MCP security and human approval to local AI agents without rewriting each server.
+- Teams that want reviewable, argument-level tool-call policies and an audit trail.
+- Maintainers who want a CI check for prompt injection or tool poisoning in MCP tool descriptions.
 
 ## ✨ Features
 
@@ -75,7 +81,7 @@ In your MCP client config, replace the server's command with `toolgate run … -
 }
 ```
 
-Toolgate prints the approval page URL to stderr when it starts. Open it to approve or deny calls your policy marks `ask`.
+If your default action or any rule uses `ask` (or secrets in arguments are configured to ask), Toolgate prints the local approval page URL to stderr when it starts. Open it to approve or deny those calls.
 
 Install it globally instead, if you prefer:
 
@@ -158,6 +164,12 @@ A result with injected instructions gets a warning in front of it:
 
 ## Use it as a library
 
+Install the current version from GitHub:
+
+```bash
+npm install github:Crynge/toolgate
+```
+
 ```ts
 import { Gateway, parsePolicy, StaticApprover } from "toolgate";
 
@@ -182,6 +194,20 @@ npm run build
 node dist/cli.js inspect -- node examples/demo-server.mjs
 ```
 
+## FAQ
+
+**How do I secure an MCP server without changing its code?**
+Run it through `toolgate run` with a YAML policy. Rules match tools and arguments and resolve to allow, deny, or ask for human approval — the server and the client stay untouched.
+
+**Does it work with remote HTTP or SSE MCP servers?**
+Not yet. Toolgate proxies local stdio servers today; streamable HTTP and SSE transports are on the roadmap below.
+
+**Can I check for tool poisoning in CI?**
+Yes. `toolgate inspect -- <server command>` scans tool descriptions and exits 1 on high-severity findings, so it can gate a pipeline.
+
+**Is Toolgate a sandbox?**
+No. It is a protocol-level security layer — policies, scanning, redaction, and audit. Run untrusted servers with OS or container isolation as well.
+
 ## Roadmap
 
 - Streamable HTTP and SSE transports
@@ -197,3 +223,9 @@ Toolgate is one layer of defence, not a sandbox. Heuristics miss things, so pair
 ## License
 
 [MIT](LICENSE)
+
+## Related projects
+
+- [echotrace](https://github.com/Crynge/echotrace) — record, replay and regression-test AI agents.
+
+If Toolgate helps secure your MCP setup, a star or fork helps other developers find it. Real-world policy examples and scanner findings are very welcome as issues.
